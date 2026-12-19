@@ -4,7 +4,7 @@ A tiny single-page web app that **places an outgoing audio call through Agora RT
 Your Android app joins the same Agora channel and receives the call — no phone numbers, no PSTN.
 
 ```
-┌─────────────────┐        Agora RTC channel "test-call"        ┌──────────────────┐
+┌─────────────────┐        Agora RTC channel "VT-9082"       ┌──────────────────┐
 │  This web app   │  ──────────  audio (mic)  ───────────────▶  │  Your Android    │
 │  (caller, UID 1)│  ◀──────────  audio (mic)  ───────────────  │  app (UID 2)     │
 └─────────────────┘                                            └──────────────────┘
@@ -16,7 +16,7 @@ Your Android app joins the same Agora channel and receives the call — no phone
 |---|---|
 | Agora App ID | Agora Console → your project → **App ID** |
 | Temp token | Only if **App Certificate** is enabled on the project. Console → project → **Config** → **Temp Token**. Expires (~24 h). |
-| Channel name | Anything, e.g. `test-call`. Must match what your Android app joins. |
+| Channel name | Must match the Android app's channel: `VT-9082`. |
 | Two different UIDs | e.g. web caller `1`, Android `2`. Duplicate UIDs are rejected. |
 
 ## Run it
@@ -46,8 +46,9 @@ Open the HTTPS URL it prints on the phone's browser.
 
 ## Use it
 
-1. Open the page, expand **Connection settings**.
-2. Paste your **App ID**, **channel**, and **temp token** (leave the token empty if your
+1. Open the page and expand **Connection settings** (it is prefilled with the Android app's
+   constant App ID and channel **VT-9082**).
+2. Confirm the **App ID**, **channel**, and **temp token** (leave the token empty if your
    project has no App Certificate).
 3. Optionally set a **UID** for the web caller (must differ from the Android app's UID).
 4. Tap **Start call** and allow microphone access.

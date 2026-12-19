@@ -458,7 +458,7 @@
           <div class="field">
             <label for="channel">Channel <span class="req">required</span></label>
             <input id="channel" type="text" autocomplete="off" spellcheck="false"
-                   placeholder="test-call" />
+                   placeholder="VT-9082" />
           </div>
           <div class="field">
             <label for="uid">UID (caller)</label>
@@ -474,6 +474,8 @@
 
         <p class="hint">
           Both apps must join the <strong>same channel</strong> with <strong>different UIDs</strong>.
+          The Android app is configured for channel <strong>VT-9082</strong> and App ID
+          <strong>161e71fea16f4fdd98ddc6f4cc1c9f4a</strong>.
           Generate a token in Agora Console → your project → <em>Config</em> → <em>Temp Token</em>.
           Tokens expire (usually in 24&nbsp;hours).
         </p>
@@ -495,7 +497,10 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "agora-caller-config";
+      const STORAGE_KEY = "agora-caller-config-v2";
+      // Must match the Android app's constant BuildConfig values.
+      const DEFAULT_APP_ID = "161e71fea16f4fdd98ddc6f4cc1c9f4a";
+      const DEFAULT_CHANNEL = "VT-9082";
 
       const $ = (id) => document.getElementById(id);
       const ui = {
@@ -638,8 +643,8 @@
           saved = {};
         }
 
-        const appId = params.get("appId") || saved.appId || "";
-        const channel = params.get("channel") || saved.channel || "test-call";
+        const appId = params.get("appId") || saved.appId || DEFAULT_APP_ID;
+        const channel = params.get("channel") || saved.channel || DEFAULT_CHANNEL;
         const uid = params.get("uid") || saved.uid || "";
         const token = params.get("token") || "";
 
