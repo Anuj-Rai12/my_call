@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delete Account &amp; Data — TrackMyBuddy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #F8FAFC;
+      color: #334155;
+      line-height: 1.65;
+      padding: 28px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-top: 4px solid #F59E0B;
+      border-radius: 14px;
+      padding: 36px 40px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    header {
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      color: #0F172A;
+      font-size: 1.85rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .meta {
+      color: #64748B;
+      font-size: 0.92rem;
+    }
+
+    .meta strong {
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    section {
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      color: #0F172A;
+      font-size: 1.15rem;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+    }
+
+    ol, ul {
+      margin: 8px 0 12px 20px;
+      font-size: 0.96rem;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    strong {
+      color: #0F172A;
+    }
+
+    .cta-box {
+      background-color: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+
+    .cta-button {
+      display: inline-block;
+      margin-top: 10px;
+      background-color: #F59E0B;
+      color: #0F172A;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+    }
+
+    .cta-button:hover {
+      background-color: #D97706;
+    }
+
+    a {
+      color: #B45309;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-word;
+    }
+
+    footer {
+      border-top: 1px solid #E2E8F0;
+      margin-top: 28px;
+      padding-top: 18px;
+      color: #64748B;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 16px 10px 32px;
+      }
+
+      .container {
+        padding: 24px 20px;
+        border-radius: 12px;
+      }
+
+      h1 {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Account &amp; Data Deletion</h1>
+      <p class="meta"><strong>TrackMyBuddy</strong> &bull; Developer: <strong>Anuj Rai</strong> &bull; Last updated: December 22, 2026</p>
+    </header>
+
+    <section>
+      <h2>How to Delete Your Account</h2>
+      <p>You can permanently delete your <strong>TrackMyBuddy</strong> account and associated personal data using either option below—without needing to reinstall the app for email requests:</p>
+      <ol>
+        <li><strong>Inside the Android App:</strong> Open <strong>TrackMyBuddy</strong>, go to your account settings, and select the <strong>Delete Account</strong> option.</li>
+        <li><strong>Via Email Request:</strong> Send an email from your registered email address to <a href="mailto:hi@trackmybuddy.com">hi@trackmybuddy.com</a> using the subject <strong>"TrackMyBuddy Account Deletion Request"</strong> and include your registered phone number or tag ID so we can verify ownership.</li>
+      </ol>
+      <div class="cta-box">
+        <p><strong>Need to request deletion right now?</strong> Use the button below to open a pre-filled deletion request email:</p>
+        <a class="cta-button" href="mailto:hi@trackmybuddy.com?subject=TrackMyBuddy%20Account%20Deletion%20Request&amp;body=Hi%20TrackMyBuddy%20Team%2C%0A%0APlease%20permanently%20delete%20my%20TrackMyBuddy%20account%20and%20associated%20data.%0A%0ARegistered%20Email%3A%20%0ARegistered%20Phone%20Number%3A%20%0ATag%20ID%20(if%20known)%3A%20">Request Account Deletion via Email</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>What Data Is Deleted</h2>
+      <ul>
+        <li>Your account profile, full name, email address, phone number, and login credentials.</li>
+        <li>Your associated vehicle details and active QR tags (all tags linked to your account are permanently deactivated and stop routing calls/alerts).</li>
+        <li>Your Firebase push notification tokens linked to your account.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Data Retention &amp; Processing Timeline</h2>
+      <ul>
+        <li><strong>Verification &amp; Response:</strong> Requests are acknowledged within <strong>7 days</strong>.</li>
+        <li><strong>Completion:</strong> Permanent deletion is completed within <strong>30 days</strong> of verifying account ownership.</li>
+        <li><strong>Automatic / Legal Retention:</strong> Temporary call-connection and technical security logs expire and clear automatically. If paid web orders are introduced on the TrackMyBuddy website in the future, minimal non-sensitive invoice or transaction metadata may be retained strictly as required by applicable tax, accounting, or legal laws.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>Questions about deleting your data? Email <a href="mailto:hi@trackmybuddy.com">hi@trackmybuddy.com</a> (Operator: <strong>Anuj Rai</strong>, Noida, Uttar Pradesh, India).</p>
+    </section>
+
+    <footer>
+      &copy; 2026 TrackMyBuddy. All rights reserved.
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Agora Caller</title>
+  <style>
+    :root {
+      --bg1: #0a0f1e;
+      --bg2: #131b33;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #e8ecf7;
+      --muted: #97a3bd;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(59, 130, 246, 0.18), transparent 60%),
+        radial-gradient(800px 500px at 90% 110%, rgba(34, 197, 94, 0.14), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      background-attachment: fixed;
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 4px 0;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      font-size: 15px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 0 3px rgba(151, 163, 189, 0.15);
+    }
+
+    .status[data-state="connecting"] { color: var(--amber); }
+    .status[data-state="connecting"] .dot {
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+
+    .status[data-state="waiting"] { color: var(--amber); }
+    .status[data-state="waiting"] .dot {
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    .status[data-state="connected"] { color: var(--green); }
+    .status[data-state="connected"] .dot {
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    .status[data-state="error"] { color: var(--red); }
+    .status[data-state="error"] .dot {
+      background: var(--red);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .caller {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.14), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .caller.is-ringing .avatar::after,
+    .caller.is-connected .avatar::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--green);
+      opacity: 0;
+    }
+
+    .caller.is-ringing .avatar::after {
+      animation: ring 1.6s ease-out infinite;
+    }
+
+    .caller.is-connected .avatar::after {
+      animation: ring 2.6s ease-out infinite;
+    }
+
+    @keyframes ring {
+      0% { transform: scale(0.9); opacity: 0.55; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .who { min-width: 0; flex: 1; }
+
+    .who .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .who .channel {
+      font-size: 22px;
+      font-weight: 650;
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .who .timer {
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .meters {
+      margin-top: 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .meter {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meter .track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .meter .fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 120ms linear;
+    }
+
+    #localBar { background: linear-gradient(90deg, #22c55e, #86efac); }
+    #remoteBar { background: linear-gradient(90deg, #3b82f6, #93c5fd); }
+
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14.5px;
+      font-weight: 650;
+      font-family: inherit;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 80ms ease, background 150ms ease, opacity 150ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+    }
+
+    .btn[hidden] { display: none; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+    .btn.primary { background: linear-gradient(180deg, var(--green), var(--green-dark)); flex: 1; }
+    .btn.danger { background: linear-gradient(180deg, var(--red), var(--red-dark)); flex: 1; }
+    .btn.ghost {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn.ghost[aria-pressed="true"] {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    details.card { padding: 0; overflow: hidden; }
+
+    details.card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.card > summary::-webkit-details-marker { display: none; }
+
+    details.card > summary::after {
+      content: "▾";
+      color: var(--muted);
+      transition: transform 150ms ease;
+    }
+
+    details.card[open] > summary::after { transform: rotate(180deg); }
+
+    .body { padding: 0 20px 20px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 460px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field label .req { color: var(--amber); }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 64px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      word-break: break-all;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: rgba(59, 130, 246, 0.7);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    .hint {
+      margin: 12px 0 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .hint code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 11.5px;
+    }
+
+    .banner {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    .banner.show { display: block; }
+
+    .banner.info {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.10);
+      color: #fde68a;
+    }
+
+    pre#log {
+      margin: 0;
+      max-height: 190px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    #remote-audio { position: fixed; width: 1px; height: 1px; overflow: hidden; left: -9999px; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand"><span class="logo">☎</span> Agora Caller</div>
+      <div class="status" id="status" data-state="idle" role="status" aria-live="polite">
+        <span class="dot"></span><span id="statusText">Idle</span>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Call">
+      <div class="caller" id="caller">
+        <div class="avatar" aria-hidden="true">📞</div>
+        <div class="who">
+          <div class="label">Channel</div>
+          <div class="channel" id="channelDisplay">—</div>
+          <div class="timer" id="timer">00:00</div>
+        </div>
+      </div>
+
+      <div class="meters" aria-hidden="true">
+        <div class="meter">
+          <span>You</span>
+          <div class="track"><div class="fill" id="localBar"></div></div>
+        </div>
+        <div class="meter">
+          <span>Them</span>
+          <div class="track"><div class="fill" id="remoteBar"></div></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="startBtn" type="button">Start call</button>
+        <button class="btn ghost" id="muteBtn" type="button" aria-pressed="false" hidden>Mute</button>
+        <button class="btn danger" id="hangupBtn" type="button" hidden>Hang up</button>
+      </div>
+
+      <div class="banner" id="banner" role="alert"></div>
+    </section>
+
+    <details class="card" id="settings" open>
+      <summary>Connection settings</summary>
+      <div class="body">
+        <div class="grid">
+          <div class="field full">
+            <label for="appId">Agora App ID <span class="req">required</span></label>
+            <input id="appId" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="32-character App ID" />
+          </div>
+          <div class="field">
+            <label for="channel">Channel <span class="req">required</span></label>
+            <input id="channel" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="VT-9082" />
+          </div>
+          <div class="field">
+            <label for="uid">UID (caller)</label>
+            <input id="uid" type="number" inputmode="numeric" min="1" max="4294967295"
+                   autocomplete="off" placeholder="auto" />
+          </div>
+          <div class="field full">
+            <label for="token">Temp token <span class="req">if App Certificate is on</span></label>
+            <textarea id="token" spellcheck="false"
+                      placeholder="Paste the temporary RTC token from the Agora Console (leave empty if your project has no App Certificate)"></textarea>
+          </div>
+        </div>
+
+        <p class="hint">
+          Both apps must join the <strong>same channel</strong> with <strong>different UIDs</strong>.
+          The Android app is configured for channel <strong>VT-9082</strong> and App ID
+          <strong>161e71fea16f4fdd98ddc6f4cc1c9f4a</strong>.
+          Generate a token in Agora Console → your project → <em>Config</em> → <em>Temp Token</em>.
+          Tokens expire (usually in 24&nbsp;hours).
+        </p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Log</summary>
+      <div class="body">
+        <pre id="log"></pre>
+      </div>
+    </details>
+  </main>
+
+  <div id="remote-audio"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.10/AgoraRTC_N-production.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "agora-caller-config-v2";
+      // Must match the Android app's constant BuildConfig values.
+      const DEFAULT_APP_ID = "161e71fea16f4fdd98ddc6f4cc1c9f4a";
+      const DEFAULT_CHANNEL = "VT-9082";
+
+      const $ = (id) => document.getElementById(id);
+      const ui = {
+        status: $("status"),
+        statusText: $("statusText"),
+        caller: $("caller"),
+        channelDisplay: $("channelDisplay"),
+        timer: $("timer"),
+        startBtn: $("startBtn"),
+        muteBtn: $("muteBtn"),
+        hangupBtn: $("hangupBtn"),
+        appId: $("appId"),
+        channel: $("channel"),
+        uid: $("uid"),
+        token: $("token"),
+        localBar: $("localBar"),
+        remoteBar: $("remoteBar"),
+        banner: $("banner"),
+        log: $("log"),
+        settings: $("settings"),
+        remoteAudio: $("remote-audio"),
+      };
+
+      let client = null;
+      let micTrack = null;
+      let inCall = false;
+      let muted = false;
+      let connected = false;
+      let remoteUsers = new Set();
+      let timerId = null;
+      let startedAt = 0;
+      let ringback = null;
+      let starting = false;
+
+      /* ---------------- UI helpers ---------------- */
+
+      function log(message) {
+        const line = "[" + new Date().toLocaleTimeString() + "] " + message;
+        ui.log.textContent += (ui.log.textContent ? "\n" : "") + line;
+        ui.log.scrollTop = ui.log.scrollHeight;
+        if (window.console) console.log("[agora-caller]", message);
+      }
+
+      function setState(state, text) {
+        ui.status.dataset.state = state;
+        ui.statusText.textContent = text;
+        ui.caller.classList.toggle("is-ringing", state === "waiting");
+        ui.caller.classList.toggle("is-connected", state === "connected");
+      }
+
+      function showBanner(message, kind) {
+        ui.banner.textContent = message;
+        ui.banner.className = "banner show" + (kind === "info" ? " info" : "");
+      }
+
+      function hideBanner() {
+        ui.banner.className = "banner";
+        ui.banner.textContent = "";
+      }
+
+      function setLevel(el, level) {
+        el.style.width = Math.max(0, Math.min(100, level)) + "%";
+      }
+
+      function formatDuration(ms) {
+        const total = Math.floor(ms / 1000);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+        return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+      }
+
+      function startTimer() {
+        startedAt = Date.now();
+        ui.timer.textContent = "00:00";
+        clearInterval(timerId);
+        timerId = setInterval(() => {
+          ui.timer.textContent = formatDuration(Date.now() - startedAt);
+        }, 500);
+      }
+
+      function stopTimer(reset) {
+        clearInterval(timerId);
+        timerId = null;
+        if (reset) ui.timer.textContent = "00:00";
+      }
+
+      /* ---------------- Ringback tone ---------------- */
+
+      function startRingback() {
+        if (ringback) return;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        try {
+          const ctx = new Ctx();
+          const gain = ctx.createGain();
+          gain.gain.value = 0;
+          gain.connect(ctx.destination);
+          const osc = ctx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.value = 450;
+          osc.connect(gain);
+          osc.start();
+
+          let on = false;
+          const pulse = setInterval(() => {
+            on = !on;
+            gain.gain.setTargetAtTime(on ? 0.035 : 0, ctx.currentTime, 0.015);
+          }, 900);
+
+          ringback = { ctx: ctx, osc: osc, gain: gain, pulse: pulse };
+          log("Ringback tone on");
+        } catch (err) {
+          log("Ringback unavailable: " + err.message);
+        }
+      }
+
+      function stopRingback() {
+        if (!ringback) return;
+        try {
+          clearInterval(ringback.pulse);
+          ringback.gain.gain.setTargetAtTime(0, ringback.ctx.currentTime, 0.01);
+          ringback.osc.stop(ringback.ctx.currentTime + 0.05);
+          ringback.ctx.close();
+        } catch (err) {
+          /* ignore */
+        }
+        ringback = null;
+      }
+
+      /* ---------------- Config ---------------- */
+
+      function loadConfig() {
+        const params = new URLSearchParams(window.location.search);
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (err) {
+          saved = {};
+        }
+
+        const appId = params.get("appId") || saved.appId || DEFAULT_APP_ID;
+        const channel = params.get("channel") || saved.channel || DEFAULT_CHANNEL;
+        const uid = params.get("uid") || saved.uid || "";
+        const token = params.get("token") || "";
+
+        ui.appId.value = appId;
+        ui.channel.value = channel;
+        ui.uid.value = uid;
+        ui.token.value = token;
+        ui.channelDisplay.textContent = channel || "—";
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              appId: ui.appId.value.trim(),
+              channel: ui.channel.value.trim(),
+              uid: ui.uid.value.trim(),
+            })
+          );
+        } catch (err) {
+          /* storage may be blocked; ignore */
+        }
+      }
+
+      /* ---------------- Errors ---------------- */
+
+      function friendlyError(err) {
+        const code = String((err && (err.code || err.name)) || "");
+        const message = String((err && err.message) || err || "Unknown error");
+        const all = code + " " + message;
+
+        if (/NotAllowedError|PERMISSION_DENIED/i.test(all)) {
+          return "Microphone access was blocked. Allow microphone permission for this site, then try again.";
+        }
+        if (/INVALID_TOKEN|TOKEN_EXPIRED|token/i.test(all)) {
+          return "The token is invalid or expired. Generate a fresh Temp Token in the Agora Console and paste it above.";
+        }
+        if (/INVALID_APP_ID|INVALID_PARAMS/i.test(all)) {
+          return "The App ID or channel looks wrong. Copy the 32-character App ID from the Agora Console.";
+        }
+        if (/UID_CONFLICT/i.test(all)) {
+          return "UID conflict: another device already uses this UID. Use a different UID for the web caller.";
+        }
+        if (/CAN_NOT_GET_GATEWAY_SERVER|NETWORK|timeout/i.test(all)) {
+          return "Could not reach Agora. Check your internet connection, VPN, or firewall.";
+        }
+        if (/WEB_SECURITY_RESTRICT/i.test(all)) {
+          return "This browser blocks the call (security restriction). Try Chrome or Edge over HTTPS.";
+        }
+        return message;
+      }
+
+      /* ---------------- Call flow ---------------- */
+
+      async function startCall() {
+        if (inCall || starting) return;
+
+        hideBanner();
+
+        const appId = ui.appId.value.trim();
+        const channel = ui.channel.value.trim();
+        const uidRaw = ui.uid.value.trim();
+        const token = ui.token.value.trim();
+
+        if (!appId) {
+          showBanner("Enter your Agora App ID first.");
+          ui.appId.focus();
+          return;
+        }
+        if (!channel) {
+          showBanner("Enter a channel name first.");
+          ui.channel.focus();
+          return;
+        }
+
+        starting = true;
+        setButtons(true);
+        setState("connecting", "Connecting…");
+        ui.channelDisplay.textContent = channel;
+        ui.remoteAudio.innerHTML = "";
+        remoteUsers.clear();
+        setLevel(ui.localBar, 0);
+        setLevel(ui.remoteBar, 0);
+        ui.settings.open = false;
+
+        try {
+          saveConfig();
+
+          if (!window.AgoraRTC) {
+            throw new Error("Agora SDK failed to load. Check your internet connection and reload the page.");
+          }
+          if (!AgoraRTC.checkSystemRequirements()) {
+            throw new Error("This browser does not fully support WebRTC.");
+          }
+
+          client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+          wireClientEvents(client);
+
+          const uid = uidRaw === "" ? null : Number(uidRaw);
+          log("Joining channel \"" + channel + "\" as UID " + (uid === null ? "auto" : uid));
+
+          await client.join(appId, channel, token === "" ? null : token, uid);
+          log("Joined channel");
+
+          micTrack = await AgoraRTC.createMicrophoneAudioTrack({
+            encoderConfig: "speech_standard",
+          });
+          await client.publish([micTrack]);
+          log("Microphone published");
+
+          await client.enableAudioVolumeIndicator();
+          client.on("volume-indicator", onVolume);
+
+          inCall = true;
+          muted = false;
+          ui.muteBtn.setAttribute("aria-pressed", "false");
+          ui.muteBtn.textContent = "Mute";
+
+          setState("waiting", "Ringing…");
+          startRingback();
+          setButtons(false);
+        } catch (err) {
+          log("Start failed: " + ((err && (err.code || err.name)) || "") + " " + ((err && err.message) || err));
+          await cleanup(false);
+          setState("error", "Call failed");
+          showBanner(friendlyError(err));
+          setButtons(false);
+        } finally {
+          starting = false;
+        }
+      }
+
+      function wireClientEvents(c) {
+        c.on("connection-state-changed", (cur, prev) => {
+          log("Connection: " + prev + " → " + cur);
+        });
+
+        c.on("user-joined", (user) => {
+          remoteUsers.add(user.uid);
+          log("User joined: " + user.uid);
+          if (!connected) setState("waiting", "Ringing…");
+        });
+
+        c.on("user-published", async (user, mediaType) => {
+          try {
+            await c.subscribe(user, mediaType);
+            if (mediaType === "audio") {
+              user.audioTrack.play();
+              log("Receiving audio from " + user.uid);
+              markConnected();
+            }
+          } catch (err) {
+            log("Subscribe failed: " + ((err && err.message) || err));
+          }
+        });
+
+        c.on("user-unpublished", (user, mediaType) => {
+          if (mediaType === "audio") {
+            log("Audio stopped from " + user.uid);
+            setLevel(ui.remoteBar, 0);
+            if (remoteUsers.size === 0) markWaitingAgain();
+          }
+        });
+
+        c.on("user-left", (user) => {
+          remoteUsers.delete(user.uid);
+          log("User left: " + user.uid);
+          setLevel(ui.remoteBar, 0);
+          if (remoteUsers.size === 0) markWaitingAgain();
+        });
+
+        c.on("network-quality", (stats) => {
+          log("Network: up " + stats.uplinkNetworkQuality + " / down " + stats.downlinkNetworkQuality);
+        });
+      }
+
+      function markConnected() {
+        connected = true;
+        stopRingback();
+        startTimer();
+        setState("connected", "Connected");
+        hideBanner();
+      }
+
+      function markWaitingAgain() {
+        connected = false;
+        stopTimer(true);
+        if (inCall) {
+          setState("waiting", "Ringing…");
+          startRingback();
+        }
+      }
+
+      function onVolume(volumes) {
+        volumes.forEach((v) => {
+          if (v.uid === 0) setLevel(ui.localBar, v.level);
+          else setLevel(ui.remoteBar, v.level);
+        });
+      }
+
+      function toggleMute() {
+        if (!micTrack) return;
+        muted = !muted;
+        micTrack.setEnabled(!muted);
+        ui.muteBtn.setAttribute("aria-pressed", String(muted));
+        ui.muteBtn.textContent = muted ? "Unmute" : "Mute";
+        log(muted ? "Microphone muted" : "Microphone unmuted");
+        if (muted) setLevel(ui.localBar, 0);
+      }
+
+      async function hangUp() {
+        log("Hanging up");
+        stopRingback();
+        await cleanup(true);
+        setState("idle", "Idle");
+        setButtons(false);
+      }
+
+      async function cleanup(showIdle) {
+        stopRingback();
+        stopTimer(true);
+        connected = false;
+        inCall = false;
+        remoteUsers.clear();
+        setLevel(ui.localBar, 0);
+        setLevel(ui.remoteBar, 0);
+
+        if (micTrack) {
+          try { micTrack.stop(); micTrack.close(); } catch (err) { /* ignore */ }
+          micTrack = null;
+        }
+
+        if (client) {
+          try { await client.leave(); } catch (err) { /* ignore */ }
+          client = null;
+        }
+
+        ui.remoteAudio.innerHTML = "";
+        ui.muteBtn.setAttribute("aria-pressed", "false");
+        ui.muteBtn.textContent = "Mute";
+
+        if (showIdle) {
+          ui.settings.open = true;
+          ui.timer.textContent = "00:00";
+        }
+      }
+
+      function setButtons(busy) {
+        const active = inCall || busy;
+        ui.startBtn.hidden = active;
+        ui.startBtn.disabled = busy;
+        ui.hangupBtn.hidden = !active;
+        ui.hangupBtn.disabled = busy;
+        ui.muteBtn.hidden = !inCall;
+        ui.muteBtn.disabled = busy;
+      }
+
+      /* ---------------- Boot ---------------- */
+
+      loadConfig();
+
+      ui.channel.addEventListener("input", () => {
+        ui.channelDisplay.textContent = ui.channel.value.trim() || "—";
+      });
+
+      ui.startBtn.addEventListener("click", startCall);
+      ui.hangupBtn.addEventListener("click", hangUp);
+      ui.muteBtn.addEventListener("click", toggleMute);
+
+      window.addEventListener("beforeunload", () => {
+        if (micTrack) {
+          try { micTrack.close(); } catch (err) { /* ignore */ }
+        }
+        if (client) {
+          try { client.leave(); } catch (err) { /* ignore */ }
+        }
+      });
+
+      if (window.AgoraRTC) {
+        AgoraRTC.setLogLevel(2);
+        AgoraRTC.onAutoplayFailed = function () {
+          showBanner("Your browser blocked audio playback. Tap the page once to enable sound.", "info");
+        };
+        log("Agora RTC SDK " + (AgoraRTC.VERSION || "") + " ready");
+      } else {
+        setState("error", "SDK not loaded");
+        showBanner("Could not load the Agora SDK. Check your internet connection, then reload the page.");
+      }
+    })();
+  </script>
+</body>
+</html>
