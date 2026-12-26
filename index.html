@@ -1,940 +1,748 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="dark" />
-  <title>Agora Caller</title>
-  <style>
-    :root {
-      --bg1: #0a0f1e;
-      --bg2: #131b33;
-      --card: rgba(255, 255, 255, 0.045);
-      --border: rgba(255, 255, 255, 0.10);
-      --text: #e8ecf7;
-      --muted: #97a3bd;
-      --green: #22c55e;
-      --green-dark: #16a34a;
-      --red: #ef4444;
-      --red-dark: #dc2626;
-      --amber: #f59e0b;
-      --blue: #3b82f6;
-    }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TrackMyBuddy — Private QR Tags for Your Car, Bike, Bags, Luggage &amp; Pets | ₹349/year</title>
+  <meta name="description" content="One ₹349/year pass gives you 5 digital QR tags. Anyone who finds your car, bike, keys, bag, luggage or pet can call you privately from their browser — no app for finders, no phone number exposed, no auto-renewal.">
+  <meta name="author" content="Anuj Rai">
+  <meta name="theme-color" content="#fbf7ee">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 
-    * { box-sizing: border-box; }
+  <link rel="canonical" href="https://trackmybuddy.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TrackMyBuddy">
+  <meta property="og:title" content="TrackMyBuddy — Let them call you. Not your number.">
+  <meta property="og:description" content="One ₹349/year pass. Five digital QR tags for your car, bike, keys, bags, luggage and pets. Finders call you privately from their browser — no app, no number exposed.">
+  <meta property="og:url" content="https://trackmybuddy.com/">
+  <meta property="og:image" content="https://trackmybuddy.com/assets/img/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A friendly dog driving a coral convertible next to the words: Let them call you. Not your number.">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TrackMyBuddy — Let them call you. Not your number.">
+  <meta name="twitter:description" content="One ₹349/year pass. Five digital QR tags. Private calls from finders, straight to your app.">
+  <meta name="twitter:image" content="https://trackmybuddy.com/assets/img/og-cover.jpg">
 
-    html, body { height: 100%; }
+  <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/landing.css">
+  <link rel="stylesheet" href="assets/css/sections.css">
+  <script>document.documentElement.classList.add('js');</script>
 
-    body {
-      margin: 0;
-      padding: 24px 16px 40px;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(900px 500px at 15% -10%, rgba(59, 130, 246, 0.18), transparent 60%),
-        radial-gradient(800px 500px at 90% 110%, rgba(34, 197, 94, 0.14), transparent 60%),
-        linear-gradient(160deg, var(--bg1), var(--bg2));
-      background-attachment: fixed;
-      min-height: 100%;
-      display: flex;
-      justify-content: center;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 4px 4px 0;
-    }
-
-    .brand {
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      font-size: 17px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand .logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, #22c55e, #0ea5e9);
-      font-size: 15px;
-    }
-
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-size: 12.5px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .status .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-      box-shadow: 0 0 0 3px rgba(151, 163, 189, 0.15);
-    }
-
-    .status[data-state="connecting"] { color: var(--amber); }
-    .status[data-state="connecting"] .dot {
-      background: var(--amber);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
-      animation: pulse 1.1s ease-in-out infinite;
-    }
-
-    .status[data-state="waiting"] { color: var(--amber); }
-    .status[data-state="waiting"] .dot {
-      background: var(--amber);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
-      animation: pulse 1.6s ease-in-out infinite;
-    }
-
-    .status[data-state="connected"] { color: var(--green); }
-    .status[data-state="connected"] .dot {
-      background: var(--green);
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
-    }
-
-    .status[data-state="error"] { color: var(--red); }
-    .status[data-state="error"] .dot {
-      background: var(--red);
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-
-    .card {
-      border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 20px;
-      padding: 20px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-
-    .caller {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .avatar {
-      width: 64px;
-      height: 64px;
-      flex: 0 0 64px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 28px;
-      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.14), rgba(255,255,255,0.02));
-      border: 1px solid var(--border);
-      position: relative;
-    }
-
-    .caller.is-ringing .avatar::after,
-    .caller.is-connected .avatar::after {
-      content: "";
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      border: 2px solid var(--green);
-      opacity: 0;
-    }
-
-    .caller.is-ringing .avatar::after {
-      animation: ring 1.6s ease-out infinite;
-    }
-
-    .caller.is-connected .avatar::after {
-      animation: ring 2.6s ease-out infinite;
-    }
-
-    @keyframes ring {
-      0% { transform: scale(0.9); opacity: 0.55; }
-      100% { transform: scale(1.25); opacity: 0; }
-    }
-
-    .who { min-width: 0; flex: 1; }
-
-    .who .label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-    }
-
-    .who .channel {
-      font-size: 22px;
-      font-weight: 650;
-      margin-top: 2px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .who .timer {
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-      color: var(--muted);
-      font-size: 14px;
-      letter-spacing: 0.04em;
-    }
-
-    .meters {
-      margin-top: 20px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .meter {
-      display: grid;
-      grid-template-columns: 52px 1fr;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .meter .track {
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      overflow: hidden;
-    }
-
-    .meter .fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      transition: width 120ms linear;
-    }
-
-    #localBar { background: linear-gradient(90deg, #22c55e, #86efac); }
-    #remoteBar { background: linear-gradient(90deg, #3b82f6, #93c5fd); }
-
-    .controls {
-      margin-top: 20px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid transparent;
-      border-radius: 14px;
-      padding: 13px 18px;
-      font-size: 14.5px;
-      font-weight: 650;
-      font-family: inherit;
-      color: #fff;
-      cursor: pointer;
-      transition: transform 80ms ease, background 150ms ease, opacity 150ms ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 46px;
-    }
-
-    .btn[hidden] { display: none; }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
-
-    .btn.primary { background: linear-gradient(180deg, var(--green), var(--green-dark)); flex: 1; }
-    .btn.danger { background: linear-gradient(180deg, var(--red), var(--red-dark)); flex: 1; }
-    .btn.ghost {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: var(--border);
-      color: var(--text);
-    }
-    .btn.ghost[aria-pressed="true"] {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(245, 158, 11, 0.5);
-      color: #fcd34d;
-    }
-
-    details.card { padding: 0; overflow: hidden; }
-
-    details.card > summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 16px 20px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      user-select: none;
-    }
-
-    details.card > summary::-webkit-details-marker { display: none; }
-
-    details.card > summary::after {
-      content: "▾";
-      color: var(--muted);
-      transition: transform 150ms ease;
-    }
-
-    details.card[open] > summary::after { transform: rotate(180deg); }
-
-    .body { padding: 0 20px 20px; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 460px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-
-    .field { display: grid; gap: 6px; }
-    .field.full { grid-column: 1 / -1; }
-
-    .field label {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .field label .req { color: var(--amber); }
-
-    .field input,
-    .field textarea {
-      width: 100%;
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--text);
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      outline: none;
-      transition: border-color 150ms ease, box-shadow 150ms ease;
-    }
-
-    .field textarea {
-      resize: vertical;
-      min-height: 64px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      line-height: 1.45;
-      word-break: break-all;
-    }
-
-    .field input:focus,
-    .field textarea:focus {
-      border-color: rgba(59, 130, 246, 0.7);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
-    }
-
-    .hint {
-      margin: 12px 0 0;
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--muted);
-    }
-
-    .hint code {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 1px 5px;
-      border-radius: 5px;
-      font-size: 11.5px;
-    }
-
-    .banner {
-      display: none;
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      line-height: 1.5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      background: rgba(239, 68, 68, 0.12);
-      color: #fecaca;
-    }
-
-    .banner.show { display: block; }
-
-    .banner.info {
-      border-color: rgba(245, 158, 11, 0.4);
-      background: rgba(245, 158, 11, 0.10);
-      color: #fde68a;
-    }
-
-    pre#log {
-      margin: 0;
-      max-height: 190px;
-      overflow: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11.5px;
-      line-height: 1.55;
-      color: var(--muted);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    #remote-audio { position: fixed; width: 1px; height: 1px; overflow: hidden; left: -9999px; }
-  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://trackmybuddy.com/#organization",
+        "name": "TrackMyBuddy",
+        "url": "https://trackmybuddy.com/",
+        "logo": "https://trackmybuddy.com/assets/img/logo-mark.svg",
+        "email": "hi@trackmybuddy.com",
+        "founder": { "@type": "Person", "name": "Anuj Rai" },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Noida",
+          "addressRegion": "Uttar Pradesh",
+          "addressCountry": "IN"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://trackmybuddy.com/#website",
+        "url": "https://trackmybuddy.com/",
+        "name": "TrackMyBuddy",
+        "publisher": { "@id": "https://trackmybuddy.com/#organization" }
+      },
+      {
+        "@type": "Product",
+        "name": "TrackMyBuddy Annual Pass",
+        "description": "A one-year digital pass with five unique QR tags for cars, bikes, keys, bags, luggage and pets. Finders can call the owner privately from their browser without seeing the owner's phone number.",
+        "brand": { "@id": "https://trackmybuddy.com/#organization" },
+        "offers": {
+          "@type": "Offer",
+          "price": "349",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/PreOrder",
+          "url": "https://trackmybuddy.com/#pricing",
+          "description": "One-time payment for 12 months from the purchase date. No auto-renewal. Digital delivery only."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-  <main class="app">
-    <header>
-      <div class="brand"><span class="logo">☎</span> Agora Caller</div>
-      <div class="status" id="status" data-state="idle" role="status" aria-live="polite">
-        <span class="dot"></span><span id="statusText">Idle</span>
-      </div>
-    </header>
 
-    <section class="card" aria-label="Call">
-      <div class="caller" id="caller">
-        <div class="avatar" aria-hidden="true">📞</div>
-        <div class="who">
-          <div class="label">Channel</div>
-          <div class="channel" id="channelDisplay">—</div>
-          <div class="timer" id="timer">00:00</div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Inline icon sprite -->
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.1 4.1L19 7"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15m-6.2-6.2L19.5 12l-6.2 6.2"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4.5v15m-6.2-6.2L12 19.5l6.2-6.2"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19.5v-15m-6.2 6.2L12 4.5l6.2 6.2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.8"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9M12 14.6v2.2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.6c.9 5.3 3.5 7.9 8.8 8.8-5.3.9-7.9 3.5-8.8 8.8-.9-5.3-3.5-7.9-8.8-8.8 5.3-.9 7.9-3.5 8.8-8.8Z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13.2 2.5 4.9 13.3h5.9l-.8 8.2 8.9-11.3h-6.2l.5-7.7Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 4.8 6v5.5c0 4.5 3 7.8 7.2 9.3 4.2-1.5 7.2-4.8 7.2-9.3V6L12 3.2Z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.6v10.8m0 0 4-4m-4 4-4-4M4.8 16.5v2.1c0 1 .8 1.8 1.8 1.8h10.8c1 0 1.8-.8 1.8-1.8v-2.1"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.2" y="6" width="17.6" height="13" rx="3"/><path d="M3.2 10.4h17.6M16.2 14.7h1.2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4.5 7.5 6.3 5.1c.7.6 1.7.6 2.4 0l6.3-5.1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 7.5V12l3 1.8"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M3.5 16.5v-3.4l2.1-.7 2.3-4.2c.4-.8 1.2-1.3 2.1-1.3h4.8c.9 0 1.7.5 2.2 1.3l2 3.5 2.5.8c.6.2 1 .7 1 1.3v2.7"/><path d="M3.5 16.5h2.2M17.3 16.5h3.2"/><circle cx="7.8" cy="16.8" r="2.2"/><circle cx="15.2" cy="16.8" r="2.2"/><path d="M8 12.5h4V9.1h-1.8c-.5 0-1 .3-1.3.8L8 12.5Zm4.5 0h5.3l-1.8-3.4h-3.5v3.4Z"/></symbol>
+  <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="17.2" r="3.5"/><circle cx="18.5" cy="17.2" r="3.5"/><path d="M5.5 17.2h4.2l2.9-6h4.9l1 6M10.8 13.5h5.7M13.4 8.4h3l2 3.8M15.3 17.2h3.2"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><circle cx="8.2" cy="15.8" r="4.2"/><path d="m11.3 12.7 8.1-8.1M16.4 7.6l2.2 2.2M14 10l1.8 1.8"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 9.5h14l1.2 10.3a2 2 0 0 1-2 2.2H5.8a2 2 0 0 1-2-2.2L5 9.5Z"/><path d="M8.5 9.5V7.8a3.5 3.5 0 0 1 7 0v1.7"/></symbol>
+  <symbol id="i-luggage" viewBox="0 0 24 24"><rect x="5.2" y="7.8" width="13.6" height="13.2" rx="3"/><path d="M9.2 7.8V6.2c0-1 .8-1.8 1.8-1.8h2c1 0 1.8.8 1.8 1.8v1.6M9.4 11.4v6.2M14.6 11.4v6.2M9 21v1.2M15 21v1.2"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="6.8" cy="12.4" rx="2.1" ry="2.9"/><ellipse cx="11.2" cy="7.8" rx="2.1" ry="2.9"/><ellipse cx="16.6" cy="7.8" rx="2.1" ry="2.9" transform="rotate(10 16.6 7.8)"/><ellipse cx="20.3" cy="12.7" rx="2.1" ry="2.8" transform="rotate(20 20.3 12.7)"/><path d="M8.3 19.5c0-2.8 2.4-5.1 5.1-5.1 2.8 0 5.2 2.3 5.2 5.1 0 2.1-1.7 3.1-3.4 3.1-.8 0-1.2-.3-1.8-.3s-1 .3-1.8.3c-1.7 0-3.3-1-3.3-3.1Z"/></symbol>
+</svg>
+
+<!-- =========================================================================
+     Header
+     ========================================================================= -->
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="TrackMyBuddy home">
+      <img src="assets/img/logo-mark.svg" alt="" width="42" height="42">
+      <span class="brand-word"><span class="brand-gold">Track My</span> <span class="brand-navy">Buddy</span></span>
+    </a>
+
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li><a href="#covered">What it covers</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#why">Why us</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <button class="btn btn-primary btn-sm nav-cta" type="button" data-checkout>
+        Get your pass
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn btn-primary btn-sm header-cta" type="button" data-checkout>Get your pass</button>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- =======================================================================
+       Hero
+       ======================================================================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <svg class="hero-doodle" viewBox="0 0 560 760" fill="none" aria-hidden="true">
+      <path d="M498 18c-117 64-62 146 14 180 92 40 48 131-18 177-88 60-44 156 10 242" stroke="currentColor" stroke-opacity=".14" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 14"/>
+      <path d="M470 64c-56 18-83 66-58 108 25 43 84 37 105-4 23-45-11-98-64-96-39 2-61 36-53 72" stroke="#E9562B" stroke-opacity=".28" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 9"/>
+      <path d="M76 700c11-13 27-8 31 5 4 13-6 24-21 24-14 0-23-10-19-22 4-11 17-16 29-10" stroke="#B87108" stroke-opacity=".36" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 8"/>
+      <path d="M360 48c1.6 9.4 6.2 14 15.6 15.6-9.4 1.6-14 6.2-15.6 15.6-1.6-9.4-6.2-14-15.6-15.6 9.4-1.6 14-6.2 15.6-15.6Z" fill="#F6B33C" fill-opacity=".75"/>
+      <path d="M516 300c1.3 7.6 5 11.3 12.6 12.6-7.6 1.3-11.3 5-12.6 12.6-1.3-7.6-5-11.3-12.6-12.6 7.6-1.3 11.3-5 12.6-12.6Z" fill="#E9562B" fill-opacity=".5"/>
+    </svg>
+
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Digital QR tags <span aria-hidden="true">·</span> ₹349/year</p>
+        <h1 id="hero-title">Let them <span class="marker">call you.</span> <span class="hero-line">Not your number.</span></h1>
+        <p class="hero-lead">One ₹349/year pass gives you <strong>5 digital QR tags</strong> for your car, bike, keys, bags, luggage and pets. Anyone who finds them can call you from their browser — no app, no sign-up, and your phone number stays private.</p>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" type="button" data-checkout>
+            Get your pass — ₹349/year
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+          <a class="btn btn-ghost btn-lg" href="#how-it-works">
+            See how it works
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg>
+          </a>
+        </div>
+
+        <ul class="trust-list" aria-label="Pass highlights">
+          <li class="trust-item"><span class="tick"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>Instant download</li>
+          <li class="trust-item"><span class="tick"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>Nothing shipped</li>
+          <li class="trust-item"><span class="tick"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>No auto-renewal</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-art-wrap">
+          <div class="hero-blob" aria-hidden="true"></div>
+          <svg class="art-route" viewBox="0 0 190 130" fill="none" aria-hidden="true">
+            <path d="M10 18c42-8 61 30 102 25 26-3 41-20 68-14" stroke="#10223F" stroke-opacity=".32" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 9"/>
+            <path d="M15 62c20-10 38-2 47 12" stroke="#10223F" stroke-opacity=".2" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 9"/>
+          </svg>
+          <img class="hero-art" src="assets/img/hero-dog.webp" width="1000" height="831" alt="A friendly dog driving a coral convertible with a location pin, illustrating TrackMyBuddy QR tags" fetchpriority="high">
+
+          <div class="float-card float-card--private">
+            <span class="float-icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"></use></svg></span>
+            <span><strong>Number stays private</strong><small>Finders never see it</small></span>
+          </div>
+
+          <div class="float-card float-card--call">
+            <span class="call-icon" aria-hidden="true"><svg class="icon"><use href="#i-phone"></use></svg></span>
+            <span><strong>Call owner</strong><small>No app needed for finders</small></span>
+          </div>
+
+          <div class="sticker-badge" aria-label="5 QR tags included">
+            <b aria-hidden="true">5</b>
+            <span>QR tags<small>included</small></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       Covered items
+       ======================================================================= -->
+  <section class="covered" id="covered" aria-labelledby="covered-title">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="kicker">One pass, plenty of what-ifs</p>
+        <h2 id="covered-title">Made for the things you'd hate to lose.</h2>
+        <p class="lead">Use your five QR tags on the everyday things that matter. Every tag works the same simple way — scan, tap, talk.</p>
+      </div>
+
+      <ul class="covered-grid">
+        <li class="covered-card covered-card--car" data-reveal>
+          <span class="covered-icon" aria-hidden="true"><svg class="icon"><use href="#i-car"></use></svg></span>
+          <div>
+            <h3>Car</h3>
+            <p>Blocked someone in or left your lights on? A quick scan lets them reach you.</p>
+          </div>
+        </li>
+        <li class="covered-card covered-card--bike" data-reveal style="--reveal-delay: 60ms">
+          <span class="covered-icon" aria-hidden="true"><svg class="icon"><use href="#i-bike"></use></svg></span>
+          <div>
+            <h3>Bike</h3>
+            <p>Moved, tipped, or parked awkwardly? Get a private heads-up right away.</p>
+          </div>
+        </li>
+        <li class="covered-card covered-card--keys" data-reveal style="--reveal-delay: 120ms">
+          <span class="covered-icon" aria-hidden="true"><svg class="icon"><use href="#i-keys"></use></svg></span>
+          <div>
+            <h3>Keys</h3>
+            <p>Someone picked them up? They can let you know in seconds.</p>
+          </div>
+        </li>
+        <li class="covered-card covered-card--bags" data-reveal>
+          <span class="covered-icon" aria-hidden="true"><svg class="icon"><use href="#i-bag"></use></svg></span>
+          <div>
+            <h3>Bags</h3>
+            <p>Left behind at a café or cab? A finder can call you directly.</p>
+          </div>
+        </li>
+        <li class="covered-card covered-card--luggage" data-reveal style="--reveal-delay: 60ms">
+          <span class="covered-icon" aria-hidden="true"><svg class="icon"><use href="#i-luggage"></use></svg></span>
+          <div>
+            <h3>Luggage</h3>
+            <p>Misplaced at arrivals? Make it easier to reunite with your bags.</p>
+          </div>
+        </li>
+        <li class="covered-card covered-card--pets" data-reveal style="--reveal-delay: 120ms">
+          <span class="covered-icon" aria-hidden="true"><svg class="icon"><use href="#i-paw"></use></svg></span>
+          <div>
+            <h3>Pets</h3>
+            <p>If a helper finds your buddy, one scan connects them to you.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       How it works
+       ======================================================================= -->
+  <section class="how" id="how-it-works" aria-labelledby="how-title">
+    <div class="container">
+      <div class="how-panel">
+        <div class="how-grid">
+          <div class="how-copy">
+            <div class="section-head section-head--light" data-reveal>
+              <p class="kicker kicker--gold">How it works</p>
+              <h2 id="how-title">Lost item. Quick scan. Private call.</h2>
+              <p class="lead">No app for the finder. No number on display. Just a simple way for the right person to reach you.</p>
+            </div>
+
+            <ol class="steps">
+              <li class="step" data-reveal>
+                <span class="step-num" aria-hidden="true">1</span>
+                <div>
+                  <h3>Get your pass</h3>
+                  <p>Pay ₹349 once for a full year of private QR tags — no auto-renewal, no surprise charges.</p>
+                </div>
+              </li>
+              <li class="step" data-reveal style="--reveal-delay: 50ms">
+                <span class="step-num" aria-hidden="true">2</span>
+                <div>
+                  <h3>Download your 5 tags</h3>
+                  <p>Print them at home or display them digitally. Download and reprint as often as you need while your pass is active.</p>
+                </div>
+              </li>
+              <li class="step" data-reveal style="--reveal-delay: 100ms">
+                <span class="step-num" aria-hidden="true">3</span>
+                <div>
+                  <h3>A finder scans the tag</h3>
+                  <p>They see a simple page with one clear action: <strong>Call owner</strong>. No app or account needed.</p>
+                </div>
+              </li>
+              <li class="step" data-reveal style="--reveal-delay: 150ms">
+                <span class="step-num" aria-hidden="true">4</span>
+                <div>
+                  <h3>You answer privately</h3>
+                  <p>The call rings in your TrackMyBuddy app. Your personal phone number is never shown to the finder.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="how-visual" role="img" aria-label="Illustration of a finder's browser showing a Call owner button, and an incoming call notification on the owner's phone." data-reveal>
+            <span class="noapp-badge" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>No app needed for finders</span>
+
+            <div class="phone" aria-hidden="true">
+              <div class="phone-top"><span></span></div>
+              <div class="phone-screen">
+                <div class="browser-bar">
+                  <svg class="icon"><use href="#i-lock"></use></svg>
+                  <span>trackmybuddy.com/scan</span>
+                  <i></i>
+                </div>
+                <div class="scan-page">
+                  <div class="scan-art"><svg class="icon"><use href="#i-bag"></use></svg></div>
+                  <span class="scan-badge">TrackMyBuddy tag</span>
+                  <p class="scan-title">Found something?</p>
+                  <p class="scan-text">Let the owner know privately. No app or sign-up needed.</p>
+                  <div class="scan-call-btn">
+                    <svg class="icon"><use href="#i-phone"></use></svg>
+                    Call owner
+                  </div>
+                  <p class="scan-note"><svg class="icon"><use href="#i-lock"></use></svg>Owner's number stays private</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="owner-card" aria-hidden="true">
+              <div class="owner-card-head">
+                <span class="pulse-dot"></span>
+                Incoming call
+                <span class="owner-time">now</span>
+              </div>
+              <div class="owner-body">
+                <span class="owner-avatar"><svg class="icon"><use href="#i-phone"></use></svg></span>
+                <div>
+                  <strong>Someone found your bag</strong>
+                  <small>Answer in the TrackMyBuddy app</small>
+                </div>
+              </div>
+              <div class="owner-actions">
+                <span class="owner-btn owner-btn--accept"><svg class="icon"><use href="#i-phone"></use></svg></span>
+                <span class="owner-btn owner-btn--decline"><svg class="icon"><use href="#i-phone"></use></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       Why TrackMyBuddy
+       ======================================================================= -->
+  <section class="why" id="why" aria-labelledby="why-title">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="kicker">Why TrackMyBuddy</p>
+        <h2 id="why-title">Reachable, not exposed.</h2>
+        <p class="lead">A lost bag or a blocked car shouldn't mean putting your personal number on show. TrackMyBuddy keeps the conversation private and the next step simple.</p>
+      </div>
+
+      <div class="why-grid">
+        <article class="why-card why-card--privacy" data-reveal>
+          <span class="why-icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"></use></svg></span>
+          <h3>Your number stays yours.</h3>
+          <p>Finders can call you through TrackMyBuddy without ever seeing or saving your personal phone number.</p>
+          <div class="privacy-flow" role="img" aria-label="Finder to private lock to you">
+            <span class="flow-chip">Finder</span>
+            <span class="flow-line"></span>
+            <span class="flow-lock"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+            <span class="flow-line"></span>
+            <span class="flow-chip">You</span>
+          </div>
+        </article>
+
+        <article class="why-card why-card--finder" data-reveal style="--reveal-delay: 70ms">
+          <span class="why-icon" aria-hidden="true"><svg class="icon"><use href="#i-zap"></use></svg></span>
+          <h3>Zero friction for finders.</h3>
+          <p>No app to install. No account to create. They scan the tag, tap <strong>Call owner</strong>, and your app rings.</p>
+        </article>
+
+        <article class="why-card" data-reveal>
+          <span class="why-icon" aria-hidden="true"><svg class="icon"><use href="#i-download"></use></svg></span>
+          <h3>Ready in an instant.</h3>
+          <p>Your five QR tags are available to download right after purchase. Print them at home or keep them on your phone — nothing to ship, nothing to wait for.</p>
+        </article>
+
+        <article class="why-card" data-reveal style="--reveal-delay: 70ms">
+          <span class="why-icon" aria-hidden="true"><svg class="icon"><use href="#i-wallet"></use></svg></span>
+          <h3>No surprise charges.</h3>
+          <p>Pay ₹349 once for a full year. No auto-debit, no sneaky renewals — your pass simply ends after 12 months.</p>
+        </article>
+
+        <article class="why-card" data-reveal style="--reveal-delay: 140ms">
+          <span class="why-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"></use></svg></span>
+          <h3>Misuse controls built in.</h3>
+          <p>Spam, prank-call and account-sharing safeguards help keep unwanted calls away from your account.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       Pricing
+       ======================================================================= -->
+  <section class="pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="kicker">Simple pricing</p>
+        <h2 id="pricing-title">One pass. A year of peace of mind.</h2>
+        <p class="lead">No tiers to compare, no add-ons to decode, and no automatic renewals. Just one annual pass for the things you'd hate to lose.</p>
+      </div>
+
+      <div class="pricing-card" data-reveal>
+        <div class="pricing-main">
+          <div class="plan-top">
+            <span class="plan-badge">Annual Pass</span>
+            <span class="plan-tags">5 tags · 12 months · 1 payment</span>
+          </div>
+          <h3>Everything you need to stay reachable, privately.</h3>
+
+          <ul class="plan-list">
+            <li>
+              <span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+              <div>
+                <strong>5 unique digital QR tags</strong>
+                <span>Use them across your car, bike, keys, bags, luggage and pets.</span>
+              </div>
+            </li>
+            <li>
+              <span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+              <div>
+                <strong>Unlimited downloads &amp; reprints</strong>
+                <span>Download again or print at home as often as you need while your pass is active.</span>
+              </div>
+            </li>
+            <li>
+              <span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+              <div>
+                <strong>Private browser-to-app calls</strong>
+                <span>Finders need no app or account, and your number stays hidden.</span>
+              </div>
+            </li>
+            <li>
+              <span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+              <div>
+                <strong>12 months of cover</strong>
+                <span>Your pass starts on the purchase date and runs for a full year.</span>
+              </div>
+            </li>
+            <li>
+              <span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+              <div>
+                <strong>One-time payment</strong>
+                <span>No auto-renewal and no auto-debit. Ever.</span>
+              </div>
+            </li>
+            <li>
+              <span class="tick" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+              <div>
+                <strong>Misuse safeguards</strong>
+                <span>Extra protection against spam, prank calls and account sharing.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="pricing-buy">
+          <p class="price-kicker">One-time payment</p>
+          <p class="price" aria-label="349 rupees per year">
+            <span class="price-currency" aria-hidden="true">₹</span><span aria-hidden="true">349</span><span class="price-period" aria-hidden="true">/year</span>
+          </p>
+          <p class="price-caption">One payment. A full 12 months. Nothing automatic.</p>
+
+          <button class="btn btn-gold btn-lg btn-block" type="button" data-checkout>
+            Get my pass — ₹349
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+          <p class="price-fine"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>Secure checkout launching soon</p>
+
+          <ul class="price-points">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Instant digital delivery</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Nothing physical is shipped</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Price includes applicable taxes</li>
+          </ul>
         </div>
       </div>
 
-      <div class="meters" aria-hidden="true">
-        <div class="meter">
-          <span>You</span>
-          <div class="track"><div class="fill" id="localBar"></div></div>
+      <p class="pricing-foot">One pass works across your car, bike, keys, bags, luggage and pets. <a href="#faq">See common questions</a>.</p>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       FAQ
+       ======================================================================= -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="container faq-grid">
+      <div class="faq-intro" data-reveal>
+        <div class="section-head">
+          <p class="kicker">FAQ</p>
+          <h2 id="faq-title">Good questions.<br>Straight answers.</h2>
+          <p class="lead">Everything you might want to know before getting your pass. Still unsure? We're happy to help.</p>
         </div>
-        <div class="meter">
-          <span>Them</span>
-          <div class="track"><div class="fill" id="remoteBar"></div></div>
+        <a class="help-link" href="mailto:hi@trackmybuddy.com">
+          <span class="help-icon" aria-hidden="true"><svg class="icon"><use href="#i-mail"></use></svg></span>
+          <span>
+            <small>Email us anytime</small>
+            <strong>hi@trackmybuddy.com</strong>
+          </span>
+        </a>
+      </div>
+
+      <div class="faq-list" data-reveal style="--reveal-delay: 80ms">
+        <details class="faq-item" name="faq" open>
+          <summary>
+            <span>What is TrackMyBuddy?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>TrackMyBuddy is a digital QR tag service that lets someone who finds your lost or misplaced item call you privately from their phone browser. They never see your phone number, and they don't need to download an app or create an account.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>
+            <span>What do I get with the ₹349 Annual Pass?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>You get <strong>five unique digital QR tags</strong> for one year from your purchase date. You can download and reprint each tag as often as you need while your pass is active, and use them on your car, bike, keys, bags, luggage or pet's collar. It's a one-time purchase with no auto-renewal.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>
+            <span>Will anything be delivered to my address?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>No. TrackMyBuddy is 100% digital. There is no physical tag or sticker in the post — you download your five QR tags, then print them at home or display them digitally.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>
+            <span>Can I download or reprint my QR tags more than once?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>Yes. Each of your five unique tags can be downloaded and printed as many times as you need while your pass is active.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>
+            <span>Does the finder need an app or account?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>No. The finder simply scans your tag and taps <strong>Call owner</strong> on the page that opens in their browser. Nothing to install and no sign-up.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>
+            <span>Will the finder see my phone number?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>No. Calls are routed through TrackMyBuddy to your app, so your personal phone number is never shown to the finder. Anything you choose to say during the call is, of course, up to you.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>
+            <span>Is the pass a subscription?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>No. You pay ₹349 once for 12 months of cover from your purchase date. There is no auto-renewal and no auto-debit. When the year ends, the pass simply expires and you can choose whether to buy a new one.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>
+            <span>What can I use my five tags on?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>Anything in your everyday carry: car, bike, keys, bags, luggage, pet collars and more. Each of the five tags is unique, so you can spread them across the things you'd hate to lose.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>
+            <span>What is the refund policy?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>You can request a full refund within 7 days of purchase as long as none of your QR tags have been downloaded. Failed, duplicate or incorrect charges are also refundable. Once a tag has been downloaded, the purchase is generally non-refundable except where required by law. Read the full <a href="refund_policy.html">Refund &amp; Cancellation Policy</a>.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>
+            <span>When will checkout and the Android app launch?</span>
+            <span class="faq-q-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>Both are coming soon. Until then, tapping a purchase button shows a short launch notice, and you can email <a href="mailto:hi@trackmybuddy.com">hi@trackmybuddy.com</a> to be notified when passes go on sale.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       Final CTA
+       ======================================================================= -->
+  <section class="final-cta" aria-labelledby="final-title">
+    <div class="container">
+      <div class="final-card" data-reveal>
+        <svg class="final-doodle" viewBox="0 0 400 300" fill="none" aria-hidden="true">
+          <path d="M-10 70C70 40 120 120 200 100c62-16 88-74 170-56 30 7 42 32 36 58" stroke="#F6B33C" stroke-opacity=".42" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 12"/>
+          <path d="M322 176c0-14 11-25 25-25s25 11 25 25c0 18-25 40-25 40s-25-22-25-40Z" stroke="#F6B33C" stroke-opacity=".58" stroke-width="2.5"/>
+          <circle cx="347" cy="176" r="8" stroke="#F6B33C" stroke-opacity=".58" stroke-width="2.5"/>
+          <path d="M76 208c1.8 10.6 7 15.8 17.6 17.6-10.6 1.8-15.8 7-17.6 17.6-1.8-10.6-7-15.8-17.6-17.6 10.6-1.8 15.8-7 17.6-17.6Z" fill="#E9562B" fill-opacity=".6"/>
+        </svg>
+
+        <p class="kicker kicker--gold">Ready when you are</p>
+        <h2 id="final-title">One pass. A year of <span class="marker">peace of mind.</span></h2>
+        <p class="final-lead">Five QR tags for the things that matter — and a private way for finders to reach you. No app for them. No number exposed for you.</p>
+
+        <div class="final-actions">
+          <button class="btn btn-gold btn-lg" type="button" data-checkout>
+            Get your pass — ₹349/year
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+
+        <ul class="final-points">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Instant digital delivery</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Nothing shipped</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>No auto-renewal</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- =========================================================================
+     Footer
+     ========================================================================= -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="TrackMyBuddy home">
+          <img src="assets/img/logo-mark.svg" alt="" width="42" height="42">
+          <span class="brand-word"><span class="brand-gold">Track My</span> <span class="brand-navy">Buddy</span></span>
+        </a>
+        <p>Digital QR tags that let finders call you privately — without ever seeing your phone number. One pass, five tags, a full year.</p>
+        <div class="footer-badges" aria-label="TrackMyBuddy highlights">
+          <span><svg class="icon icon--fill" aria-hidden="true"><use href="#i-spark"></use></svg>₹349/year</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>No auto-renewal</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Digital only</span>
         </div>
       </div>
 
-      <div class="controls">
-        <button class="btn primary" id="startBtn" type="button">Start call</button>
-        <button class="btn ghost" id="muteBtn" type="button" aria-pressed="false" hidden>Mute</button>
-        <button class="btn danger" id="hangupBtn" type="button" hidden>Hang up</button>
+      <nav class="footer-col" aria-label="Product">
+        <h2>Product</h2>
+        <ul>
+          <li><a href="index.html#covered">What it covers</a></li>
+          <li><a href="index.html#how-it-works">How it works</a></li>
+          <li><a href="index.html#pricing">Pricing</a></li>
+          <li><a href="index.html#faq">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Legal">
+        <h2>Legal</h2>
+        <ul>
+          <li><a href="privacy_policy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="refund_policy.html">Refund &amp; Cancellation</a></li>
+          <li><a href="delete-account.html">Delete Account</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col footer-contact">
+        <h2>Contact</h2>
+        <a class="email" href="mailto:hi@trackmybuddy.com">hi@trackmybuddy.com</a>
+        <p>TrackMyBuddy is operated by Anuj Rai.<br>Noida, Uttar Pradesh, India.</p>
       </div>
-
-      <div class="banner" id="banner" role="alert"></div>
-    </section>
-
-    <details class="card" id="settings" open>
-      <summary>Connection settings</summary>
-      <div class="body">
-        <div class="grid">
-          <div class="field full">
-            <label for="appId">Agora App ID <span class="req">required</span></label>
-            <input id="appId" type="text" autocomplete="off" spellcheck="false"
-                   placeholder="32-character App ID" />
-          </div>
-          <div class="field">
-            <label for="channel">Channel <span class="req">required</span></label>
-            <input id="channel" type="text" autocomplete="off" spellcheck="false"
-                   placeholder="VT-9082" />
-          </div>
-          <div class="field">
-            <label for="uid">UID (caller)</label>
-            <input id="uid" type="number" inputmode="numeric" min="1" max="4294967295"
-                   autocomplete="off" placeholder="auto" />
-          </div>
-          <div class="field full">
-            <label for="token">Temp token <span class="req">if App Certificate is on</span></label>
-            <textarea id="token" spellcheck="false"
-                      placeholder="Paste the temporary RTC token from the Agora Console (leave empty if your project has no App Certificate)"></textarea>
-          </div>
-        </div>
-
-        <p class="hint">
-          Both apps must join the <strong>same channel</strong> with <strong>different UIDs</strong>.
-          The Android app is configured for channel <strong>VT-9082</strong> and App ID
-          <strong>161e71fea16f4fdd98ddc6f4cc1c9f4a</strong>.
-          Generate a token in Agora Console → your project → <em>Config</em> → <em>Temp Token</em>.
-          Tokens expire (usually in 24&nbsp;hours).
-        </p>
-      </div>
-    </details>
-
-    <details class="card">
-      <summary>Log</summary>
-      <div class="body">
-        <pre id="log"></pre>
-      </div>
-    </details>
-  </main>
-
-  <div id="remote-audio"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.10/AgoraRTC_N-production.min.js"></script>
-  <script>
-    (function () {
-      "use strict";
-
-      const STORAGE_KEY = "agora-caller-config-v2";
-      // Must match the Android app's constant BuildConfig values.
-      const DEFAULT_APP_ID = "161e71fea16f4fdd98ddc6f4cc1c9f4a";
-      const DEFAULT_CHANNEL = "VT-9082";
-
-      const $ = (id) => document.getElementById(id);
-      const ui = {
-        status: $("status"),
-        statusText: $("statusText"),
-        caller: $("caller"),
-        channelDisplay: $("channelDisplay"),
-        timer: $("timer"),
-        startBtn: $("startBtn"),
-        muteBtn: $("muteBtn"),
-        hangupBtn: $("hangupBtn"),
-        appId: $("appId"),
-        channel: $("channel"),
-        uid: $("uid"),
-        token: $("token"),
-        localBar: $("localBar"),
-        remoteBar: $("remoteBar"),
-        banner: $("banner"),
-        log: $("log"),
-        settings: $("settings"),
-        remoteAudio: $("remote-audio"),
-      };
-
-      let client = null;
-      let micTrack = null;
-      let inCall = false;
-      let muted = false;
-      let connected = false;
-      let remoteUsers = new Set();
-      let timerId = null;
-      let startedAt = 0;
-      let ringback = null;
-      let starting = false;
-
-      /* ---------------- UI helpers ---------------- */
-
-      function log(message) {
-        const line = "[" + new Date().toLocaleTimeString() + "] " + message;
-        ui.log.textContent += (ui.log.textContent ? "\n" : "") + line;
-        ui.log.scrollTop = ui.log.scrollHeight;
-        if (window.console) console.log("[agora-caller]", message);
-      }
-
-      function setState(state, text) {
-        ui.status.dataset.state = state;
-        ui.statusText.textContent = text;
-        ui.caller.classList.toggle("is-ringing", state === "waiting");
-        ui.caller.classList.toggle("is-connected", state === "connected");
-      }
-
-      function showBanner(message, kind) {
-        ui.banner.textContent = message;
-        ui.banner.className = "banner show" + (kind === "info" ? " info" : "");
-      }
-
-      function hideBanner() {
-        ui.banner.className = "banner";
-        ui.banner.textContent = "";
-      }
-
-      function setLevel(el, level) {
-        el.style.width = Math.max(0, Math.min(100, level)) + "%";
-      }
-
-      function formatDuration(ms) {
-        const total = Math.floor(ms / 1000);
-        const h = Math.floor(total / 3600);
-        const m = Math.floor((total % 3600) / 60);
-        const s = total % 60;
-        const pad = (n) => String(n).padStart(2, "0");
-        return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
-      }
-
-      function startTimer() {
-        startedAt = Date.now();
-        ui.timer.textContent = "00:00";
-        clearInterval(timerId);
-        timerId = setInterval(() => {
-          ui.timer.textContent = formatDuration(Date.now() - startedAt);
-        }, 500);
-      }
-
-      function stopTimer(reset) {
-        clearInterval(timerId);
-        timerId = null;
-        if (reset) ui.timer.textContent = "00:00";
-      }
-
-      /* ---------------- Ringback tone ---------------- */
-
-      function startRingback() {
-        if (ringback) return;
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        try {
-          const ctx = new Ctx();
-          const gain = ctx.createGain();
-          gain.gain.value = 0;
-          gain.connect(ctx.destination);
-          const osc = ctx.createOscillator();
-          osc.type = "sine";
-          osc.frequency.value = 450;
-          osc.connect(gain);
-          osc.start();
-
-          let on = false;
-          const pulse = setInterval(() => {
-            on = !on;
-            gain.gain.setTargetAtTime(on ? 0.035 : 0, ctx.currentTime, 0.015);
-          }, 900);
-
-          ringback = { ctx: ctx, osc: osc, gain: gain, pulse: pulse };
-          log("Ringback tone on");
-        } catch (err) {
-          log("Ringback unavailable: " + err.message);
-        }
-      }
-
-      function stopRingback() {
-        if (!ringback) return;
-        try {
-          clearInterval(ringback.pulse);
-          ringback.gain.gain.setTargetAtTime(0, ringback.ctx.currentTime, 0.01);
-          ringback.osc.stop(ringback.ctx.currentTime + 0.05);
-          ringback.ctx.close();
-        } catch (err) {
-          /* ignore */
-        }
-        ringback = null;
-      }
-
-      /* ---------------- Config ---------------- */
-
-      function loadConfig() {
-        const params = new URLSearchParams(window.location.search);
-        let saved = {};
-        try {
-          saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        } catch (err) {
-          saved = {};
-        }
-
-        const appId = params.get("appId") || saved.appId || DEFAULT_APP_ID;
-        const channel = params.get("channel") || saved.channel || DEFAULT_CHANNEL;
-        const uid = params.get("uid") || saved.uid || "";
-        const token = params.get("token") || "";
-
-        ui.appId.value = appId;
-        ui.channel.value = channel;
-        ui.uid.value = uid;
-        ui.token.value = token;
-        ui.channelDisplay.textContent = channel || "—";
-      }
-
-      function saveConfig() {
-        try {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              appId: ui.appId.value.trim(),
-              channel: ui.channel.value.trim(),
-              uid: ui.uid.value.trim(),
-            })
-          );
-        } catch (err) {
-          /* storage may be blocked; ignore */
-        }
-      }
-
-      /* ---------------- Errors ---------------- */
-
-      function friendlyError(err) {
-        const code = String((err && (err.code || err.name)) || "");
-        const message = String((err && err.message) || err || "Unknown error");
-        const all = code + " " + message;
-
-        if (/NotAllowedError|PERMISSION_DENIED/i.test(all)) {
-          return "Microphone access was blocked. Allow microphone permission for this site, then try again.";
-        }
-        if (/INVALID_TOKEN|TOKEN_EXPIRED|token/i.test(all)) {
-          return "The token is invalid or expired. Generate a fresh Temp Token in the Agora Console and paste it above.";
-        }
-        if (/INVALID_APP_ID|INVALID_PARAMS/i.test(all)) {
-          return "The App ID or channel looks wrong. Copy the 32-character App ID from the Agora Console.";
-        }
-        if (/UID_CONFLICT/i.test(all)) {
-          return "UID conflict: another device already uses this UID. Use a different UID for the web caller.";
-        }
-        if (/CAN_NOT_GET_GATEWAY_SERVER|NETWORK|timeout/i.test(all)) {
-          return "Could not reach Agora. Check your internet connection, VPN, or firewall.";
-        }
-        if (/WEB_SECURITY_RESTRICT/i.test(all)) {
-          return "This browser blocks the call (security restriction). Try Chrome or Edge over HTTPS.";
-        }
-        return message;
-      }
-
-      /* ---------------- Call flow ---------------- */
-
-      async function startCall() {
-        if (inCall || starting) return;
-
-        hideBanner();
-
-        const appId = ui.appId.value.trim();
-        const channel = ui.channel.value.trim();
-        const uidRaw = ui.uid.value.trim();
-        const token = ui.token.value.trim();
-
-        if (!appId) {
-          showBanner("Enter your Agora App ID first.");
-          ui.appId.focus();
-          return;
-        }
-        if (!channel) {
-          showBanner("Enter a channel name first.");
-          ui.channel.focus();
-          return;
-        }
-
-        starting = true;
-        setButtons(true);
-        setState("connecting", "Connecting…");
-        ui.channelDisplay.textContent = channel;
-        ui.remoteAudio.innerHTML = "";
-        remoteUsers.clear();
-        setLevel(ui.localBar, 0);
-        setLevel(ui.remoteBar, 0);
-        ui.settings.open = false;
-
-        try {
-          saveConfig();
-
-          if (!window.AgoraRTC) {
-            throw new Error("Agora SDK failed to load. Check your internet connection and reload the page.");
-          }
-          if (!AgoraRTC.checkSystemRequirements()) {
-            throw new Error("This browser does not fully support WebRTC.");
-          }
-
-          client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-          wireClientEvents(client);
-
-          const uid = uidRaw === "" ? null : Number(uidRaw);
-          log("Joining channel \"" + channel + "\" as UID " + (uid === null ? "auto" : uid));
-
-          await client.join(appId, channel, token === "" ? null : token, uid);
-          log("Joined channel");
-
-          micTrack = await AgoraRTC.createMicrophoneAudioTrack({
-            encoderConfig: "speech_standard",
-          });
-          await client.publish([micTrack]);
-          log("Microphone published");
-
-          await client.enableAudioVolumeIndicator();
-          client.on("volume-indicator", onVolume);
-
-          inCall = true;
-          muted = false;
-          ui.muteBtn.setAttribute("aria-pressed", "false");
-          ui.muteBtn.textContent = "Mute";
-
-          setState("waiting", "Ringing…");
-          startRingback();
-          setButtons(false);
-        } catch (err) {
-          log("Start failed: " + ((err && (err.code || err.name)) || "") + " " + ((err && err.message) || err));
-          await cleanup(false);
-          setState("error", "Call failed");
-          showBanner(friendlyError(err));
-          setButtons(false);
-        } finally {
-          starting = false;
-        }
-      }
-
-      function wireClientEvents(c) {
-        c.on("connection-state-changed", (cur, prev) => {
-          log("Connection: " + prev + " → " + cur);
-        });
-
-        c.on("user-joined", (user) => {
-          remoteUsers.add(user.uid);
-          log("User joined: " + user.uid);
-          if (!connected) setState("waiting", "Ringing…");
-        });
-
-        c.on("user-published", async (user, mediaType) => {
-          try {
-            await c.subscribe(user, mediaType);
-            if (mediaType === "audio") {
-              user.audioTrack.play();
-              log("Receiving audio from " + user.uid);
-              markConnected();
-            }
-          } catch (err) {
-            log("Subscribe failed: " + ((err && err.message) || err));
-          }
-        });
-
-        c.on("user-unpublished", (user, mediaType) => {
-          if (mediaType === "audio") {
-            log("Audio stopped from " + user.uid);
-            setLevel(ui.remoteBar, 0);
-            if (remoteUsers.size === 0) markWaitingAgain();
-          }
-        });
-
-        c.on("user-left", (user) => {
-          remoteUsers.delete(user.uid);
-          log("User left: " + user.uid);
-          setLevel(ui.remoteBar, 0);
-          if (remoteUsers.size === 0) markWaitingAgain();
-        });
-
-        c.on("network-quality", (stats) => {
-          log("Network: up " + stats.uplinkNetworkQuality + " / down " + stats.downlinkNetworkQuality);
-        });
-      }
-
-      function markConnected() {
-        connected = true;
-        stopRingback();
-        startTimer();
-        setState("connected", "Connected");
-        hideBanner();
-      }
-
-      function markWaitingAgain() {
-        connected = false;
-        stopTimer(true);
-        if (inCall) {
-          setState("waiting", "Ringing…");
-          startRingback();
-        }
-      }
-
-      function onVolume(volumes) {
-        volumes.forEach((v) => {
-          if (v.uid === 0) setLevel(ui.localBar, v.level);
-          else setLevel(ui.remoteBar, v.level);
-        });
-      }
-
-      function toggleMute() {
-        if (!micTrack) return;
-        muted = !muted;
-        micTrack.setEnabled(!muted);
-        ui.muteBtn.setAttribute("aria-pressed", String(muted));
-        ui.muteBtn.textContent = muted ? "Unmute" : "Mute";
-        log(muted ? "Microphone muted" : "Microphone unmuted");
-        if (muted) setLevel(ui.localBar, 0);
-      }
-
-      async function hangUp() {
-        log("Hanging up");
-        stopRingback();
-        await cleanup(true);
-        setState("idle", "Idle");
-        setButtons(false);
-      }
-
-      async function cleanup(showIdle) {
-        stopRingback();
-        stopTimer(true);
-        connected = false;
-        inCall = false;
-        remoteUsers.clear();
-        setLevel(ui.localBar, 0);
-        setLevel(ui.remoteBar, 0);
-
-        if (micTrack) {
-          try { micTrack.stop(); micTrack.close(); } catch (err) { /* ignore */ }
-          micTrack = null;
-        }
-
-        if (client) {
-          try { await client.leave(); } catch (err) { /* ignore */ }
-          client = null;
-        }
-
-        ui.remoteAudio.innerHTML = "";
-        ui.muteBtn.setAttribute("aria-pressed", "false");
-        ui.muteBtn.textContent = "Mute";
-
-        if (showIdle) {
-          ui.settings.open = true;
-          ui.timer.textContent = "00:00";
-        }
-      }
-
-      function setButtons(busy) {
-        const active = inCall || busy;
-        ui.startBtn.hidden = active;
-        ui.startBtn.disabled = busy;
-        ui.hangupBtn.hidden = !active;
-        ui.hangupBtn.disabled = busy;
-        ui.muteBtn.hidden = !inCall;
-        ui.muteBtn.disabled = busy;
-      }
-
-      /* ---------------- Boot ---------------- */
-
-      loadConfig();
-
-      ui.channel.addEventListener("input", () => {
-        ui.channelDisplay.textContent = ui.channel.value.trim() || "—";
-      });
-
-      ui.startBtn.addEventListener("click", startCall);
-      ui.hangupBtn.addEventListener("click", hangUp);
-      ui.muteBtn.addEventListener("click", toggleMute);
-
-      window.addEventListener("beforeunload", () => {
-        if (micTrack) {
-          try { micTrack.close(); } catch (err) { /* ignore */ }
-        }
-        if (client) {
-          try { client.leave(); } catch (err) { /* ignore */ }
-        }
-      });
-
-      if (window.AgoraRTC) {
-        AgoraRTC.setLogLevel(2);
-        AgoraRTC.onAutoplayFailed = function () {
-          showBanner("Your browser blocked audio playback. Tap the page once to enable sound.", "info");
-        };
-        log("Agora RTC SDK " + (AgoraRTC.VERSION || "") + " ready");
-      } else {
-        setState("error", "SDK not loaded");
-        showBanner("Could not load the Agora SDK. Check your internet connection, then reload the page.");
-      }
-    })();
-  </script>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 TrackMyBuddy. All rights reserved.</p>
+      <p>Made for everyday what-ifs.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Sticky mobile purchase bar -->
+<div class="mobile-cta" id="mobile-cta" aria-hidden="true" inert>
+  <div class="mobile-cta-price">
+    <strong>₹349<span>/year</span></strong>
+    <small>5 QR tags · No auto-renewal</small>
+  </div>
+  <button class="btn btn-primary" type="button" data-checkout>Get pass</button>
+</div>
+
+<!-- Checkout placeholder dialog -->
+<dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
+  <div class="dialog-card">
+    <button class="dialog-close" type="button" data-dialog-close aria-label="Close checkout notice">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+    <div class="dialog-icon" aria-hidden="true">
+      <svg class="icon"><use href="#i-clock"></use></svg>
+    </div>
+    <p class="dialog-kicker">Launching soon</p>
+    <h2 id="checkout-title">Checkout is almost ready.</h2>
+    <p>We're putting the finishing touches on secure checkout and the TrackMyBuddy Android app. Passes aren't on sale just yet — email us and we'll let you know the moment they go live.</p>
+    <div class="dialog-actions">
+      <a class="btn btn-primary btn-block" href="mailto:hi@trackmybuddy.com?subject=Notify%20me%20when%20TrackMyBuddy%20launches&amp;body=Hi%20TrackMyBuddy%20team%2C%0A%0APlease%20let%20me%20know%20when%20the%20Annual%20Pass%20and%20Android%20app%20go%20live.%0A%0AThanks%21">
+        <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+        Email me at launch
+      </a>
+      <button class="btn btn-ghost btn-block" type="button" data-dialog-close>Back to the page</button>
+    </div>
+    <p class="dialog-fine">No payment is collected right now. The pass is 100% digital — nothing is shipped.</p>
+  </div>
+</dialog>
+
+<script src="assets/js/main.js" defer></script>
 </body>
 </html>
